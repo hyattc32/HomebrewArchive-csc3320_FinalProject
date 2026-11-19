@@ -1,4 +1,7 @@
+
 -- MySQL Workbench Forward Engineering
+
+-- DROP DATABASE IF EXISTS `finalproj_db`;
 
 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
@@ -7,12 +10,10 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema finalproj_db
 -- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `finalproj_db`
+DEFAULT CHARACTER SET utf8mb4;
 
--- -----------------------------------------------------
--- Schema finalproj_db
--- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `finalproj_db` DEFAULT CHARACTER SET utf8mb4 ;
-USE `finalproj_db` ;
+USE `finalproj_db`;
 
 -- -----------------------------------------------------
 -- Table `finalproj_db`.`Users`
@@ -25,9 +26,8 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`Users` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`user_id`),
   UNIQUE INDEX `username_UNIQUE` (`username` ASC) VISIBLE,
-  UNIQUE INDEX `email_UNIQUE` (`email` ASC) VISIBLE)
-ENGINE = InnoDB;
-
+  UNIQUE INDEX `email_UNIQUE` (`email` ASC) VISIBLE
+) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `finalproj_db`.`Categories`
@@ -36,9 +36,8 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`Categories` (
   `category_id` INT NOT NULL AUTO_INCREMENT,
   `category_name` VARCHAR(50) NOT NULL,
   PRIMARY KEY (`category_id`),
-  UNIQUE INDEX `category_name_UNIQUE` (`category_name` ASC) VISIBLE)
-ENGINE = InnoDB;
-
+  UNIQUE INDEX `category_name_UNIQUE` (`category_name` ASC) VISIBLE
+) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `finalproj_db`.`Homebrews`
@@ -64,9 +63,8 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`Homebrews` (
     FOREIGN KEY (`category_id`)
     REFERENCES `finalproj_db`.`Categories` (`category_id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
-
+    ON UPDATE NO ACTION
+) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `finalproj_db`.`Abilities`
@@ -83,9 +81,8 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`Abilities` (
     FOREIGN KEY (`homebrew_id`)
     REFERENCES `finalproj_db`.`Homebrews` (`homebrew_id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
-
+    ON UPDATE NO ACTION
+) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `finalproj_db`.`SavedHomebrews`
@@ -105,10 +102,24 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`SavedHomebrews` (
     FOREIGN KEY (`homebrew_id`)
     REFERENCES `finalproj_db`.`Homebrews` (`homebrew_id`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+    ON UPDATE NO ACTION
+) ENGINE = InnoDB;
 
+-- -----------------------------------------------------
+-- Insert default homebrew categories
+-- -----------------------------------------------------
+INSERT IGNORE INTO `Categories` (`category_name`)
+VALUES
+    ('Background'),
+    ('Feat'),
+    ('Magic Item'),
+    ('Species'),
+    ('Spell'),
+    ('Subclass');
 
+-- -----------------------------------------------------
+-- Restore MySQL settings
+-- -----------------------------------------------------
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;

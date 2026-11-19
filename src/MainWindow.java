@@ -341,7 +341,7 @@ public class MainWindow extends JFrame {
 
         StringBuilder details = new StringBuilder();
 
-        details.append("HOMEbrew ENTRY\n");
+        details.append("HOMEBREW ENTRY\n");
         details.append("==============================\n\n");
 
         details.append("Name: ")
