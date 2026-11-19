@@ -1,48 +1,38 @@
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
- * Final Term Project: Homebrew Library
+ * Final Term Project: The Homebrew Archive
  * Date: 11/14/26
  */
 
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import javax.swing.*;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("Testing MySQL connection...");
+        // Start the Swing application
+        SwingUtilities.invokeLater(() -> {
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection()) {
+            try {
 
-            System.out.println("Successfully connected!");
+                MainWindow window = new MainWindow();
 
-            // Check which database we're connected to
-            System.out.println(
-                    "Database: " + connection.getCatalog()
-            );
+                window.setVisible(true);
 
-            // Check which MySQL user is connected
-            try (Statement statement = connection.createStatement();
-                 ResultSet result = statement.executeQuery(
-                         "SELECT CURRENT_USER()")) {
+            } catch (Exception e) {
 
-                if (result.next()) {
-                    System.out.println(
-                            "Connected as: " + result.getString(1)
-                    );
-                }
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Could not start the application:\n\n" +
+                                e.getMessage(),
+                        "Startup Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+
+                e.printStackTrace();
             }
-
-        } catch (SQLException e) {
-
-            System.out.println("Connection failed!");
-            System.out.println("Error: " + e.getMessage());
-        }
+        });
     }
 }

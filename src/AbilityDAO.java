@@ -1,7 +1,8 @@
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
- * Final Term Project: Homebrew Library
+ * Final Term Project: The Homebrew Archive
  * Date: 11/14/26
  */
+
 
