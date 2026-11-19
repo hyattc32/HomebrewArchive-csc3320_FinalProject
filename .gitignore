@@ -1,0 +1,25 @@
+# Java compiled files
+*.class
+
+# Build output
+target/
+bin/
+out/
+
+# VS Code workspace files
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# IntelliJ files (if ever used)
+.idea/
+*.iml
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
