@@ -14,7 +14,6 @@ import java.util.Map;
 
 public class HomebrewDAO {
 
-    // Retrieve all available categories
     public List<String> getAllCategories() throws SQLException {
 
         List<String> categories = new ArrayList<>();
@@ -38,10 +37,7 @@ public class HomebrewDAO {
     }
 
 
-    // Retrieve homebrew entries using optional search and category filters
-    public List<Homebrew> searchHomebrews(String searchText,
-                                          String category) throws SQLException {
-
+    public List<Homebrew> searchHomebrews(String searchText, String category) throws SQLException {
         Map<Integer, Homebrew> homebrewMap = new LinkedHashMap<>();
 
         String sql = """

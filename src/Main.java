@@ -12,12 +12,28 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Start the Swing application
+        // Start the Swing application on the Event Dispatch Thread.
         SwingUtilities.invokeLater(() -> {
 
             try {
 
-                MainWindow window = new MainWindow();
+                // Asks which existing database user is using the application.
+                ChooseUserDialog userDialog = new ChooseUserDialog();
+
+                userDialog.setVisible(true);
+
+                User currentUser = userDialog.getSelectedUser();
+
+
+                // If the dialog was closed without choosing a user, exit.
+                if (currentUser == null) {
+                    System.exit(0);
+                    return;
+                }
+
+
+                // Open the main application with the selected user.
+                MainWindow window = new MainWindow(currentUser);
 
                 window.setVisible(true);
 

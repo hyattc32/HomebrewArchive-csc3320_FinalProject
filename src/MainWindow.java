@@ -5,7 +5,6 @@
  * Date: 11/14/26
  */
 
-
 import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
@@ -15,6 +14,9 @@ import javax.swing.event.*;
 public class MainWindow extends JFrame {
 
     private final HomebrewDAO homebrewDAO = new HomebrewDAO();
+
+    // The user selected when the application started.
+    private final User currentUser;
 
     private DefaultListModel<Homebrew> listModel;
     private JList<Homebrew> homebrewList;
@@ -37,9 +39,14 @@ public class MainWindow extends JFrame {
     private final Color MUTED = new Color(170, 180, 195);
 
 
-    public MainWindow() throws SQLException {
+    public MainWindow(User currentUser) throws SQLException {
 
-        setTitle("The Homebrew Archive");
+        this.currentUser = currentUser;
+
+        setTitle(
+                "The Homebrew Archive - " + currentUser.getUsername()
+        );
+
         setSize(1000, 650);
         setMinimumSize(new Dimension(750, 500));
 
@@ -58,7 +65,9 @@ public class MainWindow extends JFrame {
     private void buildInterface() {
 
         JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
+
         mainPanel.setBackground(BACKGROUND);
+
         mainPanel.setBorder(
                 BorderFactory.createEmptyBorder(20, 20, 20, 20)
         );
@@ -67,18 +76,22 @@ public class MainWindow extends JFrame {
         // ---------------- HEADER ----------------
 
         JPanel headerPanel = new JPanel(new BorderLayout());
+
         headerPanel.setBackground(BACKGROUND);
 
         JLabel titleLabel = new JLabel("The Homebrew Archive");
+
         titleLabel.setFont(new Font("Serif", Font.BOLD, 30));
         titleLabel.setForeground(ACCENT);
 
         JLabel subtitleLabel = new JLabel(
                 "Browse and discover custom D&D content"
         );
+
         subtitleLabel.setForeground(MUTED);
 
         JPanel titleContainer = new JPanel(new GridLayout(2, 1));
+
         titleContainer.setBackground(BACKGROUND);
 
         titleContainer.add(titleLabel);
@@ -87,21 +100,38 @@ public class MainWindow extends JFrame {
         headerPanel.add(titleContainer, BorderLayout.WEST);
 
 
+        // Display the user selected when the application started.
+        JLabel userLabel = new JLabel(
+                "User: " + currentUser.getUsername()
+        );
+
+        userLabel.setForeground(TEXT);
+
+        headerPanel.add(userLabel, BorderLayout.EAST);
+
+
         // ---------------- SEARCH AND FILTER ----------------
 
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        JPanel searchPanel = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 5)
+        );
+
         searchPanel.setBackground(BACKGROUND);
 
         JLabel searchLabel = new JLabel("Search:");
+
         searchLabel.setForeground(TEXT);
 
         searchField = new JTextField(22);
+
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
 
         JLabel categoryLabel = new JLabel("Category:");
+
         categoryLabel.setForeground(TEXT);
 
         categoryFilter = new JComboBox<>();
+
         categoryFilter.setPreferredSize(new Dimension(160, 28));
 
         searchPanel.add(searchLabel);
@@ -112,6 +142,7 @@ public class MainWindow extends JFrame {
 
         // Combine header and search panel
         JPanel topPanel = new JPanel(new BorderLayout(0, 15));
+
         topPanel.setBackground(BACKGROUND);
 
         topPanel.add(headerPanel, BorderLayout.NORTH);
@@ -123,28 +154,35 @@ public class MainWindow extends JFrame {
         listModel = new DefaultListModel<>();
 
         homebrewList = new JList<>(listModel);
+
         homebrewList.setFont(new Font("SansSerif", Font.PLAIN, 15));
+
         homebrewList.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
         );
 
         homebrewList.setBackground(PANEL);
         homebrewList.setForeground(TEXT);
+
         homebrewList.setSelectionBackground(
                 new Color(75, 85, 105)
         );
 
         JScrollPane listScrollPane = new JScrollPane(homebrewList);
+
         listScrollPane.setPreferredSize(new Dimension(300, 400));
 
         JPanel listPanel = new JPanel(new BorderLayout(5, 10));
+
         listPanel.setBackground(BACKGROUND);
 
         JLabel listTitle = new JLabel("Homebrew Entries");
+
         listTitle.setFont(new Font("SansSerif", Font.BOLD, 17));
         listTitle.setForeground(ACCENT);
 
         resultCountLabel = new JLabel("0 entries");
+
         resultCountLabel.setForeground(MUTED);
 
         listPanel.add(listTitle, BorderLayout.NORTH);
@@ -161,6 +199,7 @@ public class MainWindow extends JFrame {
         detailsArea.setWrapStyleWord(true);
 
         detailsArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+
         detailsArea.setBackground(PANEL);
         detailsArea.setForeground(TEXT);
 
@@ -174,9 +213,11 @@ public class MainWindow extends JFrame {
                 new JScrollPane(detailsArea);
 
         JPanel detailsPanel = new JPanel(new BorderLayout(5, 10));
+
         detailsPanel.setBackground(BACKGROUND);
 
         JLabel detailsTitle = new JLabel("Homebrew Details");
+
         detailsTitle.setFont(new Font("SansSerif", Font.BOLD, 17));
         detailsTitle.setForeground(ACCENT);
 
@@ -194,6 +235,7 @@ public class MainWindow extends JFrame {
 
         splitPane.setDividerLocation(300);
         splitPane.setResizeWeight(0.3);
+
         splitPane.setBackground(BACKGROUND);
         splitPane.setBorder(null);
 
@@ -207,8 +249,11 @@ public class MainWindow extends JFrame {
         buttonPanel.setBackground(BACKGROUND);
 
         JButton addButton = new JButton("Add Homebrew");
+
         editButton = new JButton("Edit Selected");
+
         deleteButton = new JButton("Delete Selected");
+
         favoriteButton = new JButton("Save to Favorites");
 
         styleButton(addButton);
@@ -238,7 +283,9 @@ public class MainWindow extends JFrame {
         // ---------------- FINAL LAYOUT ----------------
 
         mainPanel.add(topPanel, BorderLayout.NORTH);
+
         mainPanel.add(splitPane, BorderLayout.CENTER);
+
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(mainPanel);
@@ -249,15 +296,19 @@ public class MainWindow extends JFrame {
     private void styleButton(JButton button) {
 
         button.setFocusPainted(false);
+
         button.setBackground(PANEL);
         button.setForeground(ACCENT);
+
         button.setFont(new Font("SansSerif", Font.BOLD, 12));
+
         button.setBorder(
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(ACCENT),
                         BorderFactory.createEmptyBorder(8, 10, 8, 10)
                 )
         );
+
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
@@ -273,6 +324,7 @@ public class MainWindow extends JFrame {
                 homebrewDAO.getAllCategories();
 
         for (String category : categories) {
+
             categoryFilter.addItem(category);
         }
     }
@@ -289,6 +341,7 @@ public class MainWindow extends JFrame {
                     (String) categoryFilter.getSelectedItem();
 
             if (category == null) {
+
                 category = "All";
             }
 
@@ -298,6 +351,7 @@ public class MainWindow extends JFrame {
             listModel.clear();
 
             for (Homebrew homebrew : homebrews) {
+
                 listModel.addElement(homebrew);
             }
 
@@ -306,8 +360,11 @@ public class MainWindow extends JFrame {
             );
 
             if (!listModel.isEmpty()) {
+
                 homebrewList.setSelectedIndex(0);
+
             } else {
+
                 detailsArea.setText(
                         "No homebrew entries found."
                 );
@@ -333,9 +390,11 @@ public class MainWindow extends JFrame {
         Homebrew selected = homebrewList.getSelectedValue();
 
         if (selected == null) {
+
             detailsArea.setText(
                     "Select a homebrew entry to view its details."
             );
+
             return;
         }
 
@@ -393,6 +452,7 @@ public class MainWindow extends JFrame {
         }
 
         detailsArea.setText(details.toString());
+
         detailsArea.setCaretPosition(0);
     }
 
@@ -410,6 +470,7 @@ public class MainWindow extends JFrame {
     private void editHomebrew() {
 
         if (homebrewList.getSelectedValue() == null) {
+
             return;
         }
 
@@ -420,6 +481,7 @@ public class MainWindow extends JFrame {
     private void deleteHomebrew() {
 
         if (homebrewList.getSelectedValue() == null) {
+
             return;
         }
 
@@ -430,6 +492,7 @@ public class MainWindow extends JFrame {
     private void saveFavorite() {
 
         if (homebrewList.getSelectedValue() == null) {
+
             return;
         }
 
@@ -458,7 +521,9 @@ public class MainWindow extends JFrame {
                 homebrewList.getSelectedValue() != null;
 
         editButton.setEnabled(hasSelection);
+
         deleteButton.setEnabled(hasSelection);
+
         favoriteButton.setEnabled(hasSelection);
     }
 
@@ -473,16 +538,19 @@ public class MainWindow extends JFrame {
 
                     @Override
                     public void insertUpdate(DocumentEvent e) {
+
                         refreshHomebrews();
                     }
 
                     @Override
                     public void removeUpdate(DocumentEvent e) {
+
                         refreshHomebrews();
                     }
 
                     @Override
                     public void changedUpdate(DocumentEvent e) {
+
                         refreshHomebrews();
                     }
                 }
@@ -501,6 +569,7 @@ public class MainWindow extends JFrame {
             if (!e.getValueIsAdjusting()) {
 
                 displayHomebrewDetails();
+
                 updateActionButtons();
             }
         });
