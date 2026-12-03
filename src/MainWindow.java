@@ -458,13 +458,58 @@ public class MainWindow extends JFrame {
 
 
     // ---------------- PLANNED FEATURES ----------------
-
     // These methods are placeholders for future functionality.
 
     private void addHomebrew() {
 
-        showNotImplemented("Add Homebrew");
+    try {
+        AddHomebrewDialog dialog =
+                new AddHomebrewDialog(
+                        this,
+                        homebrewDAO.getAllCategories()
+                );
+
+        dialog.setVisible(true);
+
+
+        if (!dialog.isConfirmed()) {
+            return;
+        }
+
+
+        homebrewDAO.addHomebrew(
+                currentUser.getUserId(),
+                dialog.getHomebrewName(),
+                dialog.getDescription(),
+                dialog.getCategory(),
+                dialog.getAbilities()
+        );
+
+
+        searchField.setText("");
+        categoryFilter.setSelectedItem("All");
+
+
+        refreshHomebrews();
+
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Your homebrew was successfully added!",
+                "Homebrew Created",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+    } catch (SQLException e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Could not save the homebrew:\n" + e.getMessage(),
+                "Database Error",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
+}
 
 
     private void editHomebrew() {

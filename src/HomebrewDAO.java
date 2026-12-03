@@ -110,4 +110,123 @@ public class HomebrewDAO {
 
         return new ArrayList<>(homebrewMap.values());
     }
+
+
+    public int addHomebrew(
+            int creatorId,
+            String name,
+            String description,
+            String categoryName,
+            List<AddHomebrewDialog.AbilityInput> abilities
+    ) throws SQLException {
+
+        String categorySql = """
+                SELECT category_id
+                FROM Categories
+                WHERE category_name = ?
+                """;
+
+        String homebrewSql = """
+                INSERT INTO Homebrews
+                    (creator_id, category_id, homebrew_name,
+                    homebrew_description, is_published)
+                VALUES (?, ?, ?, ?, FALSE)
+                """;
+
+        String abilitySql = """
+                INSERT INTO Abilities
+                    (homebrew_id, ability_name, ability_description,
+                    display_order)
+                VALUES (?, ?, ?, ?)
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            boolean originalAutoCommit = connection.getAutoCommit();
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                int categoryId;
+
+                try (PreparedStatement categoryStatement =
+                            connection.prepareStatement(categorySql)) {
+
+                    categoryStatement.setString(1, categoryName);
+
+                    try (ResultSet result = categoryStatement.executeQuery()) {
+
+                        if (!result.next()) {
+                            throw new SQLException(
+                                    "Could not find category: " + categoryName
+                            );
+                        }
+
+                        categoryId = result.getInt("category_id");
+                    }
+                }
+
+
+                // 2. Insert the homebrew entry.
+                int homebrewId;
+
+                try (PreparedStatement homebrewStatement =
+                            connection.prepareStatement(
+                                    homebrewSql,
+                                    Statement.RETURN_GENERATED_KEYS
+                            )) {
+
+                    homebrewStatement.setInt(1, creatorId);
+                    homebrewStatement.setInt(2, categoryId);
+                    homebrewStatement.setString(3, name);
+                    homebrewStatement.setString(4, description);
+
+                    homebrewStatement.executeUpdate();
+
+                    try (ResultSet keys = homebrewStatement.getGeneratedKeys()) {
+
+                        if (!keys.next()) {
+                            throw new SQLException("Creating the homebrew did not return an ID.");
+                        }
+
+                        homebrewId = keys.getInt(1);
+                    }
+                }
+
+
+                if (abilities != null && !abilities.isEmpty()) {
+
+                    try (PreparedStatement abilityStatement = connection.prepareStatement(abilitySql)) {
+
+                        int displayOrder = 1;
+
+                        for (AddHomebrewDialog.AbilityInput ability : abilities) {
+
+                            abilityStatement.setInt(1, homebrewId);
+                            abilityStatement.setString(2, ability.getName());
+                            abilityStatement.setString(3, ability.getDescription());
+                            abilityStatement.setInt(4, displayOrder);
+
+                            abilityStatement.executeUpdate();
+
+                            displayOrder++;
+                        }
+                    }
+                }
+
+                connection.commit();
+
+                return homebrewId;
+
+            } catch (SQLException e) {
+                connection.rollback();
+
+                throw e;
+
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
+            }
+        }
+    }
 }
