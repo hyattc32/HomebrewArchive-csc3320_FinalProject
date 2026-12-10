@@ -456,10 +456,6 @@ public class MainWindow extends JFrame {
         detailsArea.setCaretPosition(0);
     }
 
-
-    // ---------------- PLANNED FEATURES ----------------
-    // These methods are placeholders for future functionality.
-
     private void addHomebrew() {
 
         try {
@@ -557,16 +553,83 @@ public class MainWindow extends JFrame {
     }
 
 
+    
     private void deleteHomebrew() {
 
-        if (homebrewList.getSelectedValue() == null) {
+        Homebrew selected = homebrewList.getSelectedValue();
+
+        if (selected == null) {
+            return;
+        }
+
+        if (!selected.getCreatorUsername().equals(
+                currentUser.getUsername())) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "You can only delete homebrews that you created.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
 
             return;
         }
 
-        showNotImplemented("Delete Homebrew");
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete \"" +
+                        selected.getName() + "\"?\n\n" +
+                        "This action cannot be undone.",
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+
+            boolean deleted = homebrewDAO.deleteHomebrew(
+                    selected.getHomebrewId(),
+                    currentUser.getUserId()
+            );
+
+            if (deleted) {
+
+                refreshHomebrews();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Your homebrew was successfully deleted!",
+                        "Homebrew Deleted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "The homebrew could not be found or you do not own it.",
+                        "Permission Denied",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
+
+        } catch (SQLException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not delete the homebrew:\n" + e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
+
+    // Planned functionality
 
     private void saveFavorite() {
 
@@ -596,12 +659,18 @@ public class MainWindow extends JFrame {
     // Enable or disable buttons based on the current selection
     private void updateActionButtons() {
 
-        boolean hasSelection =
-                homebrewList.getSelectedValue() != null;
+        Homebrew selected = homebrewList.getSelectedValue();
 
-        editButton.setEnabled(hasSelection);
+        boolean hasSelection = selected != null;
 
-        deleteButton.setEnabled(hasSelection);
+        boolean isOwner = hasSelection &&
+                selected.getCreatorUsername().equals(
+                        currentUser.getUsername()
+                );
+
+        editButton.setEnabled(isOwner);
+
+        deleteButton.setEnabled(isOwner);
 
         favoriteButton.setEnabled(hasSelection);
     }

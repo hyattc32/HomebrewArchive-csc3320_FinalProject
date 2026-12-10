@@ -367,4 +367,101 @@ public class HomebrewDAO {
             }
         }
     }
+
+
+    public boolean deleteHomebrew(int homebrewId, int creatorId)
+            throws SQLException {
+
+        String ownershipSql = """
+                SELECT homebrew_id
+                FROM Homebrews
+                WHERE homebrew_id = ?
+                  AND creator_id = ?
+                FOR UPDATE
+                """;
+
+        String deleteAbilitiesSql = """
+                DELETE FROM Abilities
+                WHERE homebrew_id = ?
+                """;
+
+        String deleteFavoritesSql = """
+                DELETE FROM SavedHomebrews
+                WHERE homebrew_id = ?
+                """;
+
+        String deleteHomebrewSql = """
+                DELETE FROM Homebrews
+                WHERE homebrew_id = ?
+                  AND creator_id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            boolean originalAutoCommit = connection.getAutoCommit();
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                try (PreparedStatement ownershipStatement =
+                             connection.prepareStatement(ownershipSql)) {
+
+                    ownershipStatement.setInt(1, homebrewId);
+                    ownershipStatement.setInt(2, creatorId);
+
+                    try (ResultSet result = ownershipStatement.executeQuery()) {
+
+                        if (!result.next()) {
+                            connection.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(deleteAbilitiesSql)) {
+
+                    statement.setInt(1, homebrewId);
+                    statement.executeUpdate();
+                }
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(deleteFavoritesSql)) {
+
+                    statement.setInt(1, homebrewId);
+                    statement.executeUpdate();
+                }
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(deleteHomebrewSql)) {
+
+                    statement.setInt(1, homebrewId);
+                    statement.setInt(2, creatorId);
+
+                    int rowsDeleted = statement.executeUpdate();
+
+                    if (rowsDeleted != 1) {
+                        throw new SQLException(
+                                "The homebrew could not be deleted."
+                        );
+                    }
+                }
+
+                connection.commit();
+
+                return true;
+
+            } catch (SQLException e) {
+
+                connection.rollback();
+                throw e;
+
+            } finally {
+
+                connection.setAutoCommit(originalAutoCommit);
+            }
+        }
+    }
+
 }
