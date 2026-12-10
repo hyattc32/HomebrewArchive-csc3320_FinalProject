@@ -30,6 +30,7 @@ public class MainWindow extends JFrame {
     private JButton editButton;
     private JButton deleteButton;
     private JButton favoriteButton;
+    private JButton printButton;
 
     // Application colors
     private final Color BACKGROUND = new Color(18, 24, 38);
@@ -256,15 +257,19 @@ public class MainWindow extends JFrame {
 
         favoriteButton = new JButton("Save to Favorites");
 
+        printButton = new JButton("Print Selected");
+
         styleButton(addButton);
         styleButton(editButton);
         styleButton(deleteButton);
         styleButton(favoriteButton);
+        styleButton(printButton);
 
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(favoriteButton);
+        buttonPanel.add(printButton);
 
         updateActionButtons();
 
@@ -278,6 +283,8 @@ public class MainWindow extends JFrame {
         deleteButton.addActionListener(e -> deleteHomebrew());
 
         favoriteButton.addActionListener(e -> saveFavorite());
+
+        printButton.addActionListener(e -> printHomebrew());
 
 
         // ---------------- FINAL LAYOUT ----------------
@@ -635,6 +642,33 @@ public class MainWindow extends JFrame {
     }
 
 
+    // Print the currently selected homebrew entry.
+        private void printHomebrew() {
+
+            Homebrew selected = homebrewList.getSelectedValue();
+
+            if (selected == null) {
+                return;
+            }
+
+            try {
+
+                // Open the standard print dialog.
+                detailsArea.print();
+
+            } catch (java.awt.print.PrinterException e) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Could not print the homebrew:\n" +
+                        e.getMessage(),
+                "Printing Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+
     // Planned functionality
 
     private void saveFavorite() {
@@ -679,6 +713,8 @@ public class MainWindow extends JFrame {
         deleteButton.setEnabled(isOwner);
 
         favoriteButton.setEnabled(hasSelection);
+
+        printButton.setEnabled(hasSelection);
     }
 
 
