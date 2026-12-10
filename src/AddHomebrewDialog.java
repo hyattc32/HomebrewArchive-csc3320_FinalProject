@@ -24,31 +24,54 @@ public class AddHomebrewDialog extends JDialog {
     // Tracks whether the user clicked Save.
     private boolean confirmed = false;
 
-
+    // Constructor for adding a new homebrew.
     public AddHomebrewDialog(Window owner, List<String> categories) {
 
         super(owner, "Add Homebrew", ModalityType.APPLICATION_MODAL);
 
-        setSize(600, 650);
-        setMinimumSize(new Dimension(500, 500));
-        setLocationRelativeTo(owner);
+        initializeDialog();
 
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-
-        buildInterface(categories);
+        buildInterface(categories, null);
     }
 
+    // Constructor for editing an existing homebrew.
+    public AddHomebrewDialog(
+            Window owner,
+            List<String> categories,
+            Homebrew homebrew
+    ) {
+
+        super(owner, "Edit Homebrew", ModalityType.APPLICATION_MODAL);
+
+        initializeDialog();
+
+        buildInterface(categories, homebrew);
+    }
+
+    // Shared dialog setup.
+    private void initializeDialog() {
+
+        setSize(600, 650);
+        setMinimumSize(new Dimension(500, 500));
+        setLocationRelativeTo(getOwner());
+
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+    }
 
     // ---------------- BUILD THE FORM ----------------
 
-    private void buildInterface(List<String> categories) {
+    private void buildInterface(
+            List<String> categories,
+            Homebrew homebrew
+    ) {
+
+        boolean editing = homebrew != null;
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
 
         mainPanel.setBorder(
                 BorderFactory.createEmptyBorder(15, 15, 15, 15)
         );
-
 
         // ---------------- BASIC INFORMATION ----------------
 
@@ -66,7 +89,6 @@ public class AddHomebrewDialog extends JDialog {
         formPanel.add(nameField);
         formPanel.add(Box.createVerticalStrut(10));
 
-
         // Category
         formPanel.add(new JLabel("Category:"));
 
@@ -76,7 +98,6 @@ public class AddHomebrewDialog extends JDialog {
 
         formPanel.add(categoryCombo);
         formPanel.add(Box.createVerticalStrut(10));
-
 
         // Description
         formPanel.add(new JLabel("Description:"));
@@ -91,7 +112,6 @@ public class AddHomebrewDialog extends JDialog {
         );
 
         formPanel.add(descriptionScroll);
-
 
         // ---------------- ABILITIES ----------------
 
@@ -131,14 +151,16 @@ public class AddHomebrewDialog extends JDialog {
                 BorderLayout.SOUTH
         );
 
-
         // ---------------- SAVE AND CANCEL ----------------
 
         JPanel buttonPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT)
         );
 
-        JButton saveButton = new JButton("Save");
+        JButton saveButton = new JButton(
+                editing ? "Save Changes" : "Save"
+        );
+
         JButton cancelButton = new JButton("Cancel");
 
         saveButton.addActionListener(
@@ -152,7 +174,6 @@ public class AddHomebrewDialog extends JDialog {
         buttonPanel.add(saveButton);
         buttonPanel.add(cancelButton);
 
-
         // ---------------- FINAL LAYOUT ----------------
 
         mainPanel.add(formPanel, BorderLayout.NORTH);
@@ -160,13 +181,48 @@ public class AddHomebrewDialog extends JDialog {
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(mainPanel);
+
+        // Populate the form if editing an existing entry.
+        if (editing) {
+
+            populateForm(homebrew);
+        }
     }
 
+    // ---------------- POPULATE EXISTING INFORMATION ----------------
+
+    private void populateForm(Homebrew homebrew) {
+
+        // Basic homebrew information.
+        nameField.setText(homebrew.getName());
+
+        descriptionArea.setText(homebrew.getDescription());
+
+        categoryCombo.setSelectedItem(homebrew.getCategoryName());
+
+        // Add all existing abilities to the form.
+        for (Ability ability : homebrew.getAbilities()) {
+
+            addAbilityFields(
+                    ability.getName(),
+                    ability.getDescription()
+            );
+        }
+    }
 
     // ---------------- ABILITY INPUTS ----------------
 
-    // Add another set of fields for an ability.
+    // Add a blank set of fields for a new ability.
     private void addAbilityFields() {
+
+        addAbilityFields("", "");
+    }
+
+    // Add fields for an ability with existing information.
+    private void addAbilityFields(
+            String name,
+            String description
+    ) {
 
         JPanel abilityPanel = new JPanel(
                 new BorderLayout(5, 5)
@@ -180,18 +236,19 @@ public class AddHomebrewDialog extends JDialog {
                 new Dimension(Integer.MAX_VALUE, 130)
         );
 
-
         JPanel inputPanel = new JPanel(
                 new GridLayout(2, 1, 5, 5)
         );
 
-        JTextField abilityNameField = new JTextField();
+        JTextField abilityNameField = new JTextField(name);
 
         abilityNameField.setBorder(
                 BorderFactory.createTitledBorder("Ability Name")
         );
 
-        JTextArea abilityDescriptionArea = new JTextArea(3, 20);
+        JTextArea abilityDescriptionArea = new JTextArea(
+                description, 3, 20
+        );
 
         abilityDescriptionArea.setLineWrap(true);
         abilityDescriptionArea.setWrapStyleWord(true);
@@ -207,12 +264,10 @@ public class AddHomebrewDialog extends JDialog {
         inputPanel.add(abilityNameField);
         inputPanel.add(abilityDescriptionScroll);
 
-
         JButton removeButton = new JButton("Remove");
 
         abilityPanel.add(inputPanel, BorderLayout.CENTER);
         abilityPanel.add(removeButton, BorderLayout.EAST);
-
 
         AbilityFields fields = new AbilityFields(
                 abilityNameField,
@@ -221,7 +276,6 @@ public class AddHomebrewDialog extends JDialog {
         );
 
         abilityFields.add(fields);
-
 
         removeButton.addActionListener(e -> {
 
@@ -233,13 +287,11 @@ public class AddHomebrewDialog extends JDialog {
             abilitiesPanel.repaint();
         });
 
-
         abilitiesPanel.add(abilityPanel);
 
         abilitiesPanel.revalidate();
         abilitiesPanel.repaint();
     }
-
 
     // ---------------- VALIDATION ----------------
 
@@ -273,7 +325,6 @@ public class AddHomebrewDialog extends JDialog {
             return;
         }
 
-
         // Make sure each added ability has both fields filled in.
         for (AbilityFields fields : abilityFields) {
 
@@ -297,12 +348,10 @@ public class AddHomebrewDialog extends JDialog {
             }
         }
 
-
         confirmed = true;
 
         dispose();
     }
-
 
     // ---------------- GETTERS ----------------
 
@@ -310,21 +359,17 @@ public class AddHomebrewDialog extends JDialog {
         return confirmed;
     }
 
-
     public String getHomebrewName() {
         return nameField.getText().trim();
     }
-
 
     public String getCategory() {
         return (String) categoryCombo.getSelectedItem();
     }
 
-
     public String getDescription() {
         return descriptionArea.getText().trim();
     }
-
 
     public List<AbilityInput> getAbilities() {
 
@@ -343,7 +388,6 @@ public class AddHomebrewDialog extends JDialog {
         return abilities;
     }
 
-
     // Holds the input fields for one ability.
     private static class AbilityFields {
 
@@ -351,13 +395,17 @@ public class AddHomebrewDialog extends JDialog {
         private JTextArea descriptionArea;
         private JPanel panel;
 
-        public AbilityFields(JTextField nameField, JTextArea descriptionArea, JPanel panel) {
+        public AbilityFields(
+                JTextField nameField,
+                JTextArea descriptionArea,
+                JPanel panel
+        ) {
+
             this.nameField = nameField;
             this.descriptionArea = descriptionArea;
             this.panel = panel;
         }
     }
-
 
     // Holds the completed information for one ability.
     public static class AbilityInput {

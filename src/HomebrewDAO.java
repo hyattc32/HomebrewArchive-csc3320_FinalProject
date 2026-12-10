@@ -229,4 +229,142 @@ public class HomebrewDAO {
             }
         }
     }
+
+
+    // Update an existing homebrew entry and its abilities.
+    public void updateHomebrew(
+            int homebrewId,
+            int creatorId,
+            String name,
+            String description,
+            String categoryName,
+            List<AddHomebrewDialog.AbilityInput> abilities
+    ) throws SQLException {
+
+        String categorySql = """
+                SELECT category_id
+                FROM Categories
+                WHERE category_name = ?
+                """;
+
+        String homebrewSql = """
+                UPDATE Homebrews
+                SET category_id = ?,
+                    homebrew_name = ?,
+                    homebrew_description = ?
+                WHERE homebrew_id = ?
+                  AND creator_id = ?
+                """;
+
+        String deleteAbilitiesSql = """
+                DELETE FROM Abilities
+                WHERE homebrew_id = ?
+                """;
+
+        String insertAbilitySql = """
+                INSERT INTO Abilities
+                    (homebrew_id, ability_name,
+                    ability_description, display_order)
+                VALUES (?, ?, ?, ?)
+                """;
+
+        String ownershipSql = """
+                SELECT homebrew_id
+                FROM Homebrews
+                WHERE homebrew_id = ?
+                AND creator_id = ?
+                FOR UPDATE
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            boolean originalAutoCommit = connection.getAutoCommit();
+
+            connection.setAutoCommit(false);
+
+            try {
+                int categoryId;
+
+                try (PreparedStatement categoryStatement =
+                             connection.prepareStatement(categorySql)) {
+
+                    categoryStatement.setString(1, categoryName);
+
+                    try (ResultSet result = categoryStatement.executeQuery()) {
+
+                        if (!result.next()) {
+                            throw new SQLException(
+                                    "Could not find category: " + categoryName
+                            );
+                        }
+
+                        categoryId = result.getInt("category_id");
+                    }
+                }
+
+                // Verify ownership before making any changes.
+                try (PreparedStatement ownershipStatement = connection.prepareStatement(ownershipSql)) {
+                    
+                    ownershipStatement.setInt(1, homebrewId);
+                    ownershipStatement.setInt(2, creatorId);
+
+                    try (ResultSet result = ownershipStatement.executeQuery()) {
+                        if (!result.next()) {
+                            throw new SQLException("Homebrew could not be found or you do not own it.");
+                        }
+                    }
+                }
+
+                try (PreparedStatement homebrewStatement =
+                             connection.prepareStatement(homebrewSql)) {
+
+                    homebrewStatement.setInt(1, categoryId);
+                    homebrewStatement.setString(2, name);
+                    homebrewStatement.setString(3, description);
+                    homebrewStatement.setInt(4, homebrewId);
+                    homebrewStatement.setInt(5, creatorId);
+
+                    homebrewStatement.executeUpdate();
+                }
+
+                try (PreparedStatement deleteStatement =
+                             connection.prepareStatement(deleteAbilitiesSql)) {
+
+                    deleteStatement.setInt(1, homebrewId);
+
+                    deleteStatement.executeUpdate();
+                }
+
+                if (abilities != null && !abilities.isEmpty()) {
+
+                    try (PreparedStatement abilityStatement =
+                                 connection.prepareStatement(insertAbilitySql)) {
+
+                        int displayOrder = 1;
+
+                        for (AddHomebrewDialog.AbilityInput ability : abilities) {
+
+                            abilityStatement.setInt(1, homebrewId);
+                            abilityStatement.setString(2, ability.getName());
+                            abilityStatement.setString(3, ability.getDescription());
+                            abilityStatement.setInt(4, displayOrder);
+
+                            abilityStatement.executeUpdate();
+
+                            displayOrder++;
+                        }
+                    }
+                }
+
+                connection.commit();
+
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
+            }
+        }
+    }
 }

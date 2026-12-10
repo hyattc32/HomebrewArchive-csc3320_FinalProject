@@ -462,64 +462,98 @@ public class MainWindow extends JFrame {
 
     private void addHomebrew() {
 
-    try {
-        AddHomebrewDialog dialog =
-                new AddHomebrewDialog(
-                        this,
-                        homebrewDAO.getAllCategories()
-                );
+        try {
+            AddHomebrewDialog dialog =
+                new AddHomebrewDialog(this, homebrewDAO.getAllCategories());
 
-        dialog.setVisible(true);
+            dialog.setVisible(true);
+
+            if (!dialog.isConfirmed()) {
+                return;
+            }
+
+            homebrewDAO.addHomebrew(
+                currentUser.getUserId(),
+                dialog.getHomebrewName(),
+                dialog.getDescription(),
+                dialog.getCategory(),
+                dialog.getAbilities());
+
+            searchField.setText("");
+            categoryFilter.setSelectedItem("All");
+
+            refreshHomebrews();
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Your homebrew was successfully added!",
+                "Homebrew Created",
+                JOptionPane.INFORMATION_MESSAGE
+             );
+
+        } catch (SQLException e) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Could not save the homebrew:\n" + e.getMessage(),
+                "Database Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
 
 
-        if (!dialog.isConfirmed()) {
+    
+    private void editHomebrew() {
+
+        Homebrew selected = homebrewList.getSelectedValue();
+
+        if (selected == null) {
             return;
         }
 
+        try {
 
-        homebrewDAO.addHomebrew(
+            AddHomebrewDialog dialog =
+                new AddHomebrewDialog(
+                        this,
+                        homebrewDAO.getAllCategories(),
+                        selected
+                );
+
+            dialog.setVisible(true);
+
+            if (!dialog.isConfirmed()) {
+                return;
+            }
+
+            homebrewDAO.updateHomebrew(
+                selected.getHomebrewId(),
                 currentUser.getUserId(),
                 dialog.getHomebrewName(),
                 dialog.getDescription(),
                 dialog.getCategory(),
                 dialog.getAbilities()
-        );
+            );
 
+            refreshHomebrews();
 
-        searchField.setText("");
-        categoryFilter.setSelectedItem("All");
-
-
-        refreshHomebrews();
-
-
-        JOptionPane.showMessageDialog(
+            JOptionPane.showMessageDialog(
                 this,
-                "Your homebrew was successfully added!",
-                "Homebrew Created",
+                "Your homebrew was successfully updated!",
+                "Homebrew Updated",
                 JOptionPane.INFORMATION_MESSAGE
-        );
+            );
 
-    } catch (SQLException e) {
+        } catch (SQLException e) {
 
-        JOptionPane.showMessageDialog(
+            JOptionPane.showMessageDialog(
                 this,
-                "Could not save the homebrew:\n" + e.getMessage(),
+                "Could not update the homebrew:\n" + e.getMessage(),
                 "Database Error",
                 JOptionPane.ERROR_MESSAGE
-        );
-    }
-}
-
-
-    private void editHomebrew() {
-
-        if (homebrewList.getSelectedValue() == null) {
-
-            return;
+            );
         }
-
-        showNotImplemented("Edit Homebrew");
     }
 
 
