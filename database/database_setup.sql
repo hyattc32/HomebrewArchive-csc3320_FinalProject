@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS `finalproj_db`.`Users` (
   `user_id` INT NOT NULL AUTO_INCREMENT,
   `username` VARCHAR(50) NULL,
   `email` VARCHAR(100) NULL,
-  `password_hash` VARCHAR(100) NOT NULL,
+  `password_hash` VARCHAR(100) NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`user_id`),
   UNIQUE INDEX `username_UNIQUE` (`username` ASC) VISIBLE,
