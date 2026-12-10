@@ -42,12 +42,10 @@ public class ChooseUserDialog extends JDialog {
 
         List<User> users = userDAO.getAllUsers();
 
+        userDropdown.removeAllItems();
+
         for (User user : users) {
             userDropdown.addItem(user);
-        }
-
-        if (users.isEmpty()) {
-            throw new SQLException("No users were found in the Users table. " + "Add at least one user before starting the application.");
         }
     }
 
@@ -111,16 +109,105 @@ public class ChooseUserDialog extends JDialog {
 
             selectedUser = (User) userDropdown.getSelectedItem();
 
-            dispose();
+            if (selectedUser != null) {
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please select a user or create a new user.",
+                        "No User Selected",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
         });
 
         gbc.gridy = 4;
         panel.add(continueButton, gbc);
 
 
+        // Create New User button
+        JButton createUserButton = new JButton("Create New User");
+
+        createUserButton.addActionListener(e -> createNewUser());
+
+        gbc.gridy = 5;
+        panel.add(createUserButton, gbc);
+
+
         getRootPane().setDefaultButton(continueButton);
 
         add(panel);
+    }
+
+
+    // Prompts the user for a name and adds the new user to the database.
+    private void createNewUser() {
+
+        String username = JOptionPane.showInputDialog(
+                this,
+                "Enter your name:",
+                "Create New User",
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        // The user clicked Cancel.
+        if (username == null) {
+            return;
+        }
+
+        // Remove unnecessary whitespace.
+        username = username.trim();
+
+        // Validate the username.
+        if (username.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Name cannot be empty.",
+                    "Invalid Name",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        if (username.length() > 50) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Name cannot exceed 50 characters.",
+                    "Invalid Name",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        try {
+
+            // Insert the new user into the database.
+            User newUser = userDAO.createUser(username);
+
+            // Add the new user to the dropdown and select them.
+            userDropdown.addItem(newUser);
+            userDropdown.setSelectedItem(newUser);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "User created successfully!",
+                    "User Created",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+        } catch (SQLException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not create user:\n\n" + e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
 

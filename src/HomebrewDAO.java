@@ -37,7 +37,7 @@ public class HomebrewDAO {
     }
 
 
-    public List<Homebrew> searchHomebrews(String searchText, String category) throws SQLException {
+    public List<Homebrew> searchHomebrews(String searchText, String category, int currentUserID) throws SQLException {
         Map<Integer, Homebrew> homebrewMap = new LinkedHashMap<>();
 
         String sql = """
@@ -57,6 +57,7 @@ public class HomebrewDAO {
         LEFT JOIN Abilities a ON h.homebrew_id = a.homebrew_id
         WHERE h.homebrew_name LIKE ?
           AND (? = 'All' OR c.category_name = ?)
+          AND (h.is_published = TRUE OR h.creator_id = ?)
         ORDER BY h.homebrew_name, a.display_order, a.ability_id
         """;
 
@@ -66,6 +67,7 @@ public class HomebrewDAO {
             statement.setString(1, "%" + searchText + "%");
             statement.setString(2, category);
             statement.setString(3, category);
+            statement.setInt(4, currentUserID);
 
             try (ResultSet result = statement.executeQuery()) {
 
@@ -117,7 +119,8 @@ public class HomebrewDAO {
             String name,
             String description,
             String categoryName,
-            List<AddHomebrewDialog.AbilityInput> abilities
+            List<AddHomebrewDialog.AbilityInput> abilities,
+            boolean published
     ) throws SQLException {
 
         String categorySql = """
@@ -130,7 +133,7 @@ public class HomebrewDAO {
                 INSERT INTO Homebrews
                     (creator_id, category_id, homebrew_name,
                     homebrew_description, is_published)
-                VALUES (?, ?, ?, ?, FALSE)
+                VALUES (?, ?, ?, ?, ?)
                 """;
 
         String abilitySql = """
@@ -181,6 +184,7 @@ public class HomebrewDAO {
                     homebrewStatement.setInt(2, categoryId);
                     homebrewStatement.setString(3, name);
                     homebrewStatement.setString(4, description);
+                    homebrewStatement.setBoolean(5, published);
 
                     homebrewStatement.executeUpdate();
 
@@ -238,7 +242,8 @@ public class HomebrewDAO {
             String name,
             String description,
             String categoryName,
-            List<AddHomebrewDialog.AbilityInput> abilities
+            List<AddHomebrewDialog.AbilityInput> abilities,
+            boolean published
     ) throws SQLException {
 
         String categorySql = """
@@ -251,7 +256,8 @@ public class HomebrewDAO {
                 UPDATE Homebrews
                 SET category_id = ?,
                     homebrew_name = ?,
-                    homebrew_description = ?
+                    homebrew_description = ?,
+                    is_published = ?
                 WHERE homebrew_id = ?
                   AND creator_id = ?
                 """;
@@ -321,8 +327,10 @@ public class HomebrewDAO {
                     homebrewStatement.setInt(1, categoryId);
                     homebrewStatement.setString(2, name);
                     homebrewStatement.setString(3, description);
-                    homebrewStatement.setInt(4, homebrewId);
-                    homebrewStatement.setInt(5, creatorId);
+                    homebrewStatement.setBoolean(4, published);
+                    homebrewStatement.setInt(5, homebrewId);
+                    homebrewStatement.setInt(6, creatorId);
+                    
 
                     homebrewStatement.executeUpdate();
                 }

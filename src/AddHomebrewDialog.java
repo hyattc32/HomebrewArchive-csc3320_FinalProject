@@ -15,6 +15,7 @@ public class AddHomebrewDialog extends JDialog {
     private JTextField nameField;
     private JComboBox<String> categoryCombo;
     private JTextArea descriptionArea;
+    private JCheckBox publishCheckBox;
 
     private JPanel abilitiesPanel;
 
@@ -97,6 +98,14 @@ public class AddHomebrewDialog extends JDialog {
         );
 
         formPanel.add(categoryCombo);
+        formPanel.add(Box.createVerticalStrut(10));
+
+        // Publishing option
+        publishCheckBox = new JCheckBox("Publish this homebrew (visible to all users)");
+
+        publishCheckBox.setSelected(false);
+
+        formPanel.add(publishCheckBox);
         formPanel.add(Box.createVerticalStrut(10));
 
         // Description
@@ -200,6 +209,7 @@ public class AddHomebrewDialog extends JDialog {
 
         categoryCombo.setSelectedItem(homebrew.getCategoryName());
 
+
         // Add all existing abilities to the form.
         for (Ability ability : homebrew.getAbilities()) {
 
@@ -208,6 +218,9 @@ public class AddHomebrewDialog extends JDialog {
                     ability.getDescription()
             );
         }
+
+        publishCheckBox.setSelected(homebrew.isPublished());
+
     }
 
     // ---------------- ABILITY INPUTS ----------------
@@ -386,6 +399,10 @@ public class AddHomebrewDialog extends JDialog {
         }
 
         return abilities;
+    }
+
+    public boolean isPublished() {
+        return publishCheckBox.isSelected();
     }
 
     // Holds the input fields for one ability.

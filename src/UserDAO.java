@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,5 +42,35 @@ public class UserDAO {
         }
 
         return users;
+    }
+
+
+    public User createUser(String username) throws SQLException {
+
+        String sql = """
+                INSERT INTO Users (username)
+                VALUES (?)
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            statement.setString(1, username);
+
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+
+                if (keys.next()) {
+
+                    int userId = keys.getInt(1);
+
+                    return new User(userId, username, null);
+                }
+            }
+        }
+
+        throw new SQLException("Creating the user failed. No user ID was returned.");
     }
 }

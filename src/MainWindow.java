@@ -346,7 +346,11 @@ public class MainWindow extends JFrame {
             }
 
             List<Homebrew> homebrews =
-                    homebrewDAO.searchHomebrews(searchText, category);
+                homebrewDAO.searchHomebrews(
+                searchText,
+                category,
+                currentUser.getUserId()
+            );
 
             listModel.clear();
 
@@ -473,7 +477,8 @@ public class MainWindow extends JFrame {
                 dialog.getHomebrewName(),
                 dialog.getDescription(),
                 dialog.getCategory(),
-                dialog.getAbilities());
+                dialog.getAbilities(),
+                dialog.isPublished());
 
             searchField.setText("");
             categoryFilter.setSelectedItem("All");
@@ -529,7 +534,8 @@ public class MainWindow extends JFrame {
                 dialog.getHomebrewName(),
                 dialog.getDescription(),
                 dialog.getCategory(),
-                dialog.getAbilities()
+                dialog.getAbilities(),
+                dialog.isPublished()
             );
 
             refreshHomebrews();
