@@ -1,3 +1,4 @@
+package frontend;
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
@@ -10,6 +11,11 @@ import java.sql.SQLException;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.event.*;
+
+import backend.Ability;
+import backend.Homebrew;
+import backend.HomebrewDAO;
+import backend.User;
 
 public class MainWindow extends JFrame {
 

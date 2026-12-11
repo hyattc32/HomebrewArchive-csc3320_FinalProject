@@ -1,3 +1,4 @@
+package frontend;
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
@@ -9,6 +10,9 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
+
+import backend.Ability;
+import backend.Homebrew;
 
 public class AddHomebrewDialog extends JDialog {
 

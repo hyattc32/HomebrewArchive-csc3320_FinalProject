@@ -1,3 +1,4 @@
+package backend;
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
@@ -7,6 +8,9 @@
 
 
 import javax.swing.*;
+
+import frontend.ChooseUserDialog;
+import frontend.MainWindow;
 
 public class Main {
 

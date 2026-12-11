@@ -1,3 +1,4 @@
+package frontend;
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
@@ -9,6 +10,9 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.*;
+
+import backend.User;
+import backend.UserDAO;
 
 public class ChooseUserDialog extends JDialog {
 

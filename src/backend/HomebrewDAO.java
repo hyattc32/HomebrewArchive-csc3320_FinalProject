@@ -1,3 +1,4 @@
+package backend;
 /**
  * Name: Chloe Hyatt
  * Class: CSC3320-112
@@ -11,6 +12,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import frontend.AddHomebrewDialog;
 
 public class HomebrewDAO {
 
